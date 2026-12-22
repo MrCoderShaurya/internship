@@ -9,12 +9,12 @@
 **Stuck on:** Need to provision live Neon Postgres, Resend, and OpenAI/Gemini keys for production deployment, and schedule 3 real customer interviews.
 **Tomorrow:** Conduct first customer conversation, deploy initial build to Vercel, and test plain-English intake against edge-case prompts.
 
-## Day 2 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** [Update after Day 2 work & commit]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 2 — 2026-12-22
+**Hours worked:** 2.0
+**Shipped today:** Added the OpenAI & Anthropic Usage CSV Importer (`src/lib/csv-import.ts`), wired file upload into `WorkloadBuilder.tsx` with `Inferred` badges on `taskType` and `qualityRequirement`, and added 3 unit tests in `src/lib/csv-import.test.ts` (13 total tests).
+**Learned:** Aggregating CSV export rows by normalized model ID and deriving `repeatedPrefixShare` from `cache_read_input_tokens / input_tokens` removes the biggest onboarding friction for teams who already have console exports.
+**Stuck on:** Still need to run the 3 live customer interviews and provision Neon Postgres + Vercel production URL.
+**Tomorrow:** Deploy to Vercel, run Lighthouse mobile audit, and conduct first customer interview.
 
 ## Day 3 — YYYY-MM-DD
 **Hours worked:** 0

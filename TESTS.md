@@ -1,6 +1,6 @@
 # Automated Tests — TokenTrim by Meterline
 
-All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-engine.test.ts) and run via Vitest (`npm test`).
+All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-engine.test.ts) and [`src/lib/csv-import.test.ts`](src/lib/csv-import.test.ts) and run via Vitest (`npm test`).
 
 ## How to Run
 
@@ -8,7 +8,7 @@ All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-en
 npm test
 ```
 
-## Test Inventory (10 Tests)
+## Test Inventory (13 Tests)
 
 ### Cost Engine Tests (7 tests)
 1. **Baseline monthly cost calculation** — Verifies `calculateBaseMonthlyCost` computes exact input/output token spend from published per-1M rates (`gpt-4o`: 40k reqs × 2k in / 400 out = $360.00).
@@ -23,3 +23,8 @@ npm test
 8. **Valid structured AI intake payload** — Verifies `IntakeResponseSchema` accepts a valid multi-field extraction with `inferredFields`.
 9. **Rejects hallucinated model IDs & out-of-range shares** — Verifies `IntakeResponseSchema` rejects unknown `modelId` (`gpt-99-invented`) and `repeatedPrefixShare > 1`.
 10. **Lead capture validation** — Verifies `LeadCaptureSchema` accepts valid email + spend band and rejects malformed email addresses.
+
+### Usage CSV Import Tests (3 tests — `src/lib/csv-import.test.ts`)
+11. **OpenAI CSV aggregation** — Verifies OpenAI usage export rows aggregate by model and compute average input/output tokens per request.
+12. **Anthropic CSV cache extraction** — Verifies `cache_read_input_tokens` maps into `repeatedPrefixShare`.
+13. **Empty / malformed CSV guard** — Verifies empty or header-only CSVs return `[]` cleanly.

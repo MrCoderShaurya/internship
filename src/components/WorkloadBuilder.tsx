@@ -7,7 +7,9 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Upload,
 } from "lucide-react";
+import { parseUsageCsvToWorkloadLines } from "@/lib/csv-import";
 import {
   MODELS,
   PROVIDERS,
@@ -138,6 +140,37 @@ export function WorkloadBuilder() {
 
   function removeLine(id: string) {
     setLines((prev) => (prev.length > 1 ? prev.filter((l) => l.id !== id) : prev));
+  }
+
+  async function handleCsvUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = parseUsageCsvToWorkloadLines(text);
+      if (imported.length === 0) {
+        setAiBanner({
+          type: "warning",
+          message:
+            "Could not find recognizable model/token columns in that CSV. Expected OpenAI or Anthropic usage export headers (model, requests, input_tokens, output_tokens).",
+        });
+      } else {
+        setLines(imported);
+        setNeedsReview(true);
+        setReportState(null);
+        setAiBanner({
+          type: "info",
+          message: `Imported ${imported.length} workload line(s) from ${file.name}. Review task type and quality requirements before calculating.`,
+        });
+      }
+    } catch {
+      setAiBanner({
+        type: "warning",
+        message: "Failed to read the selected CSV file.",
+      });
+    } finally {
+      e.target.value = "";
+    }
   }
 
   async function handleExtractFromEnglish(e: React.FormEvent) {
@@ -294,18 +327,30 @@ export function WorkloadBuilder() {
 
       {/* 2. Structured Workload Lines Form */}
       <form onSubmit={handleCalculate} className="space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-white">
             Workload Lines ({lines.length})
           </h2>
-          <button
-            type="button"
-            onClick={addLine}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700 transition"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add line
-          </button>
+          <div className="flex items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+              <Upload className="h-4 w-4 text-teal-400" aria-hidden="true" />
+              Import Usage CSV
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleCsvUpload}
+                className="sr-only"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={addLine}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700 transition"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add line
+            </button>
+          </div>
         </div>
 
         <div className="space-y-4">
