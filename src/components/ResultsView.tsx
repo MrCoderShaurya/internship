@@ -6,6 +6,7 @@ import {
   Bell,
   Check,
   Copy,
+  FlaskConical,
   Mail,
   ShieldCheck,
   Sparkles,
@@ -44,6 +45,51 @@ export function ResultsView({
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  const [spotLineIdx, setSpotLineIdx] = useState(0);
+  const [spotPrompt, setSpotPrompt] = useState("");
+  const [spotLoading, setSpotLoading] = useState(false);
+  const [spotError, setSpotError] = useState<string | null>(null);
+  const [spotResult, setSpotResult] = useState<{
+    current: { text: string; latencyMs: number; note?: string };
+    recommended: { text: string; latencyMs: number; note?: string };
+  } | null>(null);
+
+  async function handleSpotCheck(e: React.FormEvent) {
+    e.preventDefault();
+    const targetLine = report.lines[spotLineIdx];
+    if (!targetLine || spotPrompt.trim().length < 5) return;
+    setSpotLoading(true);
+    setSpotError(null);
+    setSpotResult(null);
+
+    try {
+      const res = await fetch("/api/spot-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: spotPrompt,
+          currentModelId: targetLine.currentModel.id,
+          recommendedModelId: targetLine.recommendedModel.id,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        current?: { text: string; latencyMs: number; note?: string };
+        recommended?: { text: string; latencyMs: number; note?: string };
+      };
+      if (!data.ok || !data.current || !data.recommended) {
+        setSpotError(data.error || "Spot-check unavailable.");
+      } else {
+        setSpotResult({ current: data.current, recommended: data.recommended });
+      }
+    } catch {
+      setSpotError("Network error running spot-check.");
+    } finally {
+      setSpotLoading(false);
+    }
+  }
 
   const shareUrl =
     typeof window !== "undefined"
@@ -400,6 +446,104 @@ export function ResultsView({
           </article>
         ))}
       </div>
+
+      {/* Live Spot-Check (Bonus: compare current vs recommended model side-by-side) */}
+      {!isPublicSharePage && report.lines.length > 0 && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <FlaskConical className="h-5 w-5 text-teal-400" aria-hidden="true" />
+                Live Spot-Check: Test a Real Prompt Side-by-Side
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Paste one sample prompt (max 600 chars) to compare your current model against the recommended model.
+              </p>
+            </div>
+            {report.lines.length > 1 && (
+              <select
+                aria-label="Select workload line to spot-check"
+                value={spotLineIdx}
+                onChange={(e) => setSpotLineIdx(Number(e.target.value))}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100"
+              >
+                {report.lines.map((l, idx) => (
+                  <option key={l.line.id} value={idx}>
+                    {l.line.name}: {l.currentModel.name} vs {l.recommendedModel.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <form onSubmit={handleSpotCheck} className="space-y-3">
+            <textarea
+              rows={2}
+              maxLength={600}
+              value={spotPrompt}
+              onChange={(e) => setSpotPrompt(e.target.value)}
+              placeholder="Paste a real prompt from your app (e.g. classify this support ticket or summarize this paragraph)..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-slate-100 placeholder:text-slate-500"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-slate-400">
+                Capped at 250 output tokens · 5 checks / 15 min ({spotPrompt.length}/600)
+              </span>
+              <button
+                type="submit"
+                disabled={spotLoading || spotPrompt.trim().length < 5}
+                className="inline-flex items-center gap-2 rounded-xl border border-teal-500/40 bg-teal-500/15 px-4 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-500/25 disabled:opacity-50 transition"
+              >
+                {spotLoading ? "Running..." : "Compare Outputs"}
+              </button>
+            </div>
+          </form>
+
+          {spotError && (
+            <p role="status" className="text-sm text-amber-300">
+              {spotError}
+            </p>
+          )}
+
+          {spotResult && (
+            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-200">
+                    Current: {report.lines[spotLineIdx]?.currentModel.name}
+                  </span>
+                  <span className="text-slate-400 tabular-nums">
+                    {spotResult.current.latencyMs}ms
+                  </span>
+                </div>
+                {spotResult.current.note && (
+                  <p className="text-[11px] text-slate-400">{spotResult.current.note}</p>
+                )}
+                <p className="text-sm text-slate-300 whitespace-pre-wrap">
+                  {spotResult.current.text}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-teal-500/30 bg-teal-950/20 p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-teal-300">
+                    Recommended: {report.lines[spotLineIdx]?.recommendedModel.name}
+                  </span>
+                  <span className="text-teal-400 tabular-nums">
+                    {spotResult.recommended.latencyMs}ms
+                  </span>
+                </div>
+                {spotResult.recommended.note && (
+                  <p className="text-[11px] text-teal-300/80">{spotResult.recommended.note}</p>
+                )}
+                <p className="text-sm text-slate-200 whitespace-pre-wrap">
+                  {spotResult.recommended.text}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Lead Capture Form (shown after results) */}
       {!isPublicSharePage && (

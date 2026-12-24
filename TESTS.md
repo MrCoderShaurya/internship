@@ -1,6 +1,6 @@
 # Automated Tests — TokenTrim by Meterline
 
-All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-engine.test.ts) and [`src/lib/csv-import.test.ts`](src/lib/csv-import.test.ts) and run via Vitest (`npm test`).
+All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-engine.test.ts), [`src/lib/csv-import.test.ts`](src/lib/csv-import.test.ts), and [`src/lib/rate-limit.test.ts`](src/lib/rate-limit.test.ts) and run via Vitest (`npm test`).
 
 ## How to Run
 
@@ -8,7 +8,7 @@ All automated unit tests live in [`src/lib/cost-engine.test.ts`](src/lib/cost-en
 npm test
 ```
 
-## Test Inventory (13 Tests)
+## Test Inventory (15 Tests)
 
 ### Cost Engine Tests (7 tests)
 1. **Baseline monthly cost calculation** — Verifies `calculateBaseMonthlyCost` computes exact input/output token spend from published per-1M rates (`gpt-4o`: 40k reqs × 2k in / 400 out = $360.00).
@@ -28,3 +28,7 @@ npm test
 11. **OpenAI CSV aggregation** — Verifies OpenAI usage export rows aggregate by model and compute average input/output tokens per request.
 12. **Anthropic CSV cache extraction** — Verifies `cache_read_input_tokens` maps into `repeatedPrefixShare`.
 13. **Empty / malformed CSV guard** — Verifies empty or header-only CSVs return `[]` cleanly.
+
+### Abuse Protection & Spend Cap Tests (2 tests — `src/lib/rate-limit.test.ts`)
+14. **Per-IP rate limiting** — Verifies sliding-window rate limits block requests after exceeding the threshold and return `retryAfterSec`.
+15. **Hard $5.00/day LLM spend cap** — Verifies `canSpendLlmBudget()` blocks further LLM calls once `$5.00` daily spend is reached.

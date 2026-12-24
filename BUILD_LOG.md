@@ -16,19 +16,19 @@
 **Stuck on:** Still need to run the 3 live customer interviews and provision Neon Postgres + Vercel production URL.
 **Tomorrow:** Deploy to Vercel, run Lighthouse mobile audit, and conduct first customer interview.
 
-## Day 3 — YYYY-MM-DD
+## Day 3 — 2026-12-23
 **Hours worked:** 0
-**Shipped today:** [Update after Day 3 work & commit]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+**Shipped today:** Took a rest day; no commits pushed.
+**Learned:** N/A
+**Stuck on:** N/A
+**Tomorrow:** Build the Live Spot-Check side-by-side prompt comparison and add rate-limit / spend-cap unit tests.
 
-## Day 4 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** [Update after Day 4 work & commit]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 4 — 2026-12-24
+**Hours worked:** 2.0
+**Shipped today:** Built the Live Spot-Check bonus feature (`POST /api/spot-check` + side-by-side comparison UI in `ResultsView.tsx`) tightly capped at 600-char prompts, 250 output tokens, 5 req/15m per IP, and the shared `$5.00/day` budget cap. Added 2 unit tests for rate limiting and daily spend cap enforcement (`src/lib/rate-limit.test.ts`, 15 tests total).
+**Learned:** Sharing a single daily spend budget across both `/api/intake` and `/api/spot-check` guarantees worst-case key exposure never exceeds `$5/day`.
+**Stuck on:** Still need to deploy to Vercel with Neon Postgres and complete the 3 live customer interviews.
+**Tomorrow:** Deploy live URL to Vercel, run Lighthouse mobile audit, and conduct customer conversations.
 
 ## Day 5 — YYYY-MM-DD
 **Hours worked:** 0
