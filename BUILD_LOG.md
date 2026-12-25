@@ -30,12 +30,12 @@
 **Stuck on:** Still need to deploy to Vercel with Neon Postgres and complete the 3 live customer interviews.
 **Tomorrow:** Deploy live URL to Vercel, run Lighthouse mobile audit, and conduct customer conversations.
 
-## Day 5 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** [Update after Day 5 work & commit]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 5 — 2026-12-25
+**Hours worked:** 1.5
+**Shipped today:** Added 3 one-click workload presets (`src/lib/presets.ts`) covering high-savings, frontier-coding, and already-lean scenarios; built the embeddable `<script>` widget endpoint (`GET /api/widget`); drafted the Product Hunt / X launch thread (`LAUNCH_POST.md`); and added 2 preset validation tests (`src/lib/presets.test.ts`, 17 tests total).
+**Learned:** Giving cold visitors 1-click presets lets them immediately see both `>$1,000/mo` and honest `<$50/mo` ("don't invent savings") outputs without typing anything.
+**Stuck on:** Still need to deploy to Vercel with Neon Postgres and complete the 3 real customer interviews before Day 6 submission.
+**Tomorrow:** Finalize Vercel deployment, run Lighthouse mobile audit, complete customer conversations + `RETRO.md`, and push Day 6 commit.
 
 ## Day 6 — YYYY-MM-DD
 **Hours worked:** 0

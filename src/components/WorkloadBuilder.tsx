@@ -10,6 +10,7 @@ import {
   Upload,
 } from "lucide-react";
 import { parseUsageCsvToWorkloadLines } from "@/lib/csv-import";
+import { WORKLOAD_PRESETS } from "@/lib/presets";
 import {
   MODELS,
   PROVIDERS,
@@ -256,6 +257,31 @@ export function WorkloadBuilder() {
 
   return (
     <div className="space-y-10">
+      {/* 0. Quick-Start Presets */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-slate-400 mr-1">
+          Quick presets:
+        </span>
+        {WORKLOAD_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => {
+              setLines(preset.lines);
+              setNeedsReview(false);
+              setReportState(null);
+              setAiBanner({
+                type: "info",
+                message: `Loaded "${preset.label}" (${preset.summary}). Click Calculate Cost & Savings below.`,
+              });
+            }}
+            className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-teal-500/40 hover:text-teal-200 transition"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
       {/* 1. Plain-English Intake */}
       <form
         onSubmit={handleExtractFromEnglish}
