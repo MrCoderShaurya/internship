@@ -37,9 +37,9 @@
 **Stuck on:** Still need to deploy to Vercel with Neon Postgres and complete the 3 real customer interviews before Day 6 submission.
 **Tomorrow:** Finalize Vercel deployment, run Lighthouse mobile audit, complete customer conversations + `RETRO.md`, and push Day 6 commit.
 
-## Day 6 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** [Update after Day 6 work & commit]
-**Learned:** ...
-**Stuck on:** ...
-**Tomorrow:** ...
+## Day 6 — 2026-12-26
+**Hours worked:** 1.5
+**Shipped today:** Added `metadataBase` in `src/app/layout.tsx` so OpenGraph `/api/og/[id]` URLs always resolve as absolute URLs, added `robots.ts` and `sitemap.ts` for SEO/Lighthouse, and added a form Reset action in `WorkloadBuilder.tsx`. Verified all 17 tests, lint, type-check, and production build.
+**Learned:** Next.js `generateMetadata` requires `metadataBase` for relative `openGraph.images` paths to render as full canonical URLs in social link scrapers.
+**Stuck on:** Finalizing live Vercel deployment, 3 real customer interviews (`CUSTOMER_CONVERSATIONS.md`), and demo video before submitting tonight.
+**Tomorrow:** Submission day — complete real interviews, deploy live URL, record demo video, and submit Google Form before 11:59 PM IST.

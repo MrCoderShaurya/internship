@@ -12,7 +12,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL || "https://tokentrim.meterline.dev";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(appUrl),
   title: "TokenTrim by Meterline — Free LLM Cost Optimizer",
   description:
     "Audit your LLM API spend in 60 seconds. Compare models across 6 providers, prompt caching, batch pricing, and smart routing without double-counting.",
